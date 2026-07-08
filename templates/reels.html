@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bobo - Reels</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="bg-black text-white max-w-md mx-auto h-screen flex flex-col justify-between pb-16 relative overflow-hidden">
+    
+    <div class="p-4 absolute top-0 left-0 right-0 z-50 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent">
+        <h2 class="text-xl font-black text-white">Reels</h2>
+        <form id="reel-form" class="flex gap-2">
+            <label class="bg-purple-600 px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer">
+                + رفع ريلز
+                <input type="file" id="reel-video" class="hidden" accept="video/*">
+            </label>
+        </form>
+    </div>
+
+    <!-- حاوية استعراض الفيديوهات عمودياً -->
+    <div id="reels-wrapper" class="w-full h-full flex flex-col overflow-y-scroll snap-y snap-mandatory scrollbar-none">
+        <div class="w-full h-full min-h-screen snap-start flex items-center justify-center bg-zinc-900 relative">
+            <p class="text-zinc-500 text-sm">لا توجد مقاطع ريلز مرفوعة حالياً، اضغط بالأعلى لرفع أول فيديو.</p>
+        </div>
+    </div>
+
+    <!-- البار السفلي -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#0f0f10] border-t border-zinc-900 flex justify-around p-3 z-50">
+        <a href="/feed" class="text-zinc-500"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></a>
+        <a href="/reels" class="text-purple-400"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"></path></svg></a>
+        <a href="/messenger" class="text-zinc-500"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg></a>
+    </div>
+
+    <script>
+        const socket = io();
+        const reelInput = document.getElementById('reel-video');
+        const wrapper = document.getElementById('reels-wrapper');
+
+        reelInput.addEventListener('change', () => {
+            if(!reelInput.files[0]) return;
+            const formData = new FormData();
+            formData.append('video', reelInput.files[0]);
+            
+            alert("جاري معالجة ورفع مقطع الريلز بدقة كاملة...");
+            fetch('/api/reels', { method: 'POST', body: formData });
+        });
+
+        socket.on('new_reel_broadcast', (reel) => {
+            const html = `<div class="w-full h-full min-h-screen snap-start relative bg-black flex items-center justify-center">
+                <video src="${reel.videoUrl}" class="w-full h-full object-cover" loop autoplay muted></video>
+                <div class="absolute bottom-6 right-4 flex flex-col gap-4 text-center z-50">
+                    <button class="p-3 bg-black/40 rounded-full text-xl">❤️</button>
+                    <button class="p-3 bg-black/40 rounded-full text-xl">💬</button>
+                </div>
+            </div>`;
+            wrapper.insertAdjacentHTML('afterbegin', html);
+        });
+    </script>
+</body>
+</html>
